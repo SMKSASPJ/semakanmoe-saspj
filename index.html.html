@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Carian E-mel MOE - SMK Sultan Abdul Samad</title>
+    <!-- Tailwind CSS untuk reka bentuk moden -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Google untuk tipografi eksklusif -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome untuk ikon menarik -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        sas: {
+                            darkGreen: '#0B4619',
+                            emerald: '#116530',
+                            gold: '#FBC02D',
+                            lightGold: '#FFF9C4',
+                            charcoal: '#1E293B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #155e2e 0%, #062f13 50%, #021408 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Animasi Transisi */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased relative overflow-x-hidden min-h-screen flex flex-col justify-between">
+
+    <!-- Elemen Latar Belakang Dekoratif -->
+    <div class="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] rounded-full bg-emerald-500/10 blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-yellow-500/10 blur-[150px] pointer-events-none"></div>
+
+    <!-- Kotak Notifikasi Toast -->
+    <div id="toast" class="fixed top-5 right-5 z-50 transform translate-y-[-100px] opacity-0 transition-all duration-300 flex items-center p-4 mb-4 w-full max-w-xs text-slate-100 bg-slate-900 rounded-xl shadow-2xl border border-white/10" role="alert">
+        <div class="inline-flex items-center justify-center flex-shrink-0 w-8 h-8 text-emerald-400 bg-emerald-950 rounded-lg">
+            <i class="fa-solid id-toast-icon fa-check text-sm"></i>
+        </div>
+        <div class="ml-3 text-sm font-medium" id="toast-msg">Salinan berjaya disimpan!</div>
+    </div>
+
+    <!-- Navigasi Atas -->
+    <header class="w-full max-w-6xl mx-auto px-4 py-4 flex justify-between items-center z-10">
+        <div class="flex items-center gap-3">
+            <img src="smksas_LENCANA_copy_png_1.png" alt="Lencana SMK SAS" class="h-10 w-auto object-contain drop-shadow-md" onerror="this.src='https://placehold.co/100x120?text=SMKSAS'">
+            <div>
+                <h2 class="text-white font-bold text-xs tracking-wider uppercase leading-none">SMK Sultan Abdul Samad</h2>
+                <span class="text-emerald-300 text-[10px] font-medium tracking-widest uppercase">Petaling Jaya</span>
+            </div>
+        </div>
+        <div>
+            <button onclick="toggleAdminPanel(true)" class="text-xs font-semibold px-4 py-2 rounded-full border border-white/20 text-white hover:bg-white/10 transition-all flex items-center gap-2">
+                <i class="fa-solid fa-user-shield"></i> Portal Guru
+            </button>
+        </div>
+    </header>
+
+    <!-- Kandungan Utama -->
+    <main class="w-full max-w-xl mx-auto px-4 py-8 flex-grow flex items-center justify-center z-10">
+        <div class="w-full glass-card rounded-2xl shadow-2xl p-6 md:p-8 border border-white/50 relative overflow-hidden">
+            
+            <!-- Jalur warna hiasan atas -->
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-yellow-400 via-emerald-600 to-green-800"></div>
+
+            <!-- Kepala Utama & Lencana -->
+            <div class="text-center mb-8 mt-2">
+                <div class="inline-block p-3 bg-white rounded-2xl shadow-md border border-slate-100 mb-4 transform hover:scale-105 transition-all">
+                    <img src="smksas_LENCANA_copy_png_1.png" alt="Lencana SMK SAS" class="h-28 w-auto mx-auto object-contain" onerror="this.src='https://placehold.co/150x180?text=SMKSAS'">
+                </div>
+                <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight">Sistem Semakan Maklumat Murid</h1>
+                <p class="text-xs font-medium text-slate-500 mt-1 uppercase tracking-wider">SMK SULTAN ABDUL SAMAD, PETALING JAYA</p>
+                <div class="flex items-center justify-center gap-2 mt-2">
+                    <span class="px-2 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-semibold rounded-md border border-emerald-100">BELAJAR BERBAKTI</span>
+                </div>
+            </div>
+
+            <!-- Form Carian -->
+            <div id="search-section" class="space-y-4">
+                <div>
+                    <label for="ic-search" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">No. Kad Pengenalan Murid</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-regular fa-id-card text-slate-400"></i>
+                        </div>
+                        <input type="text" id="ic-search" placeholder="Contoh: 090115101234 atau 090115-10-1234" 
+                            class="block w-full pl-10 pr-4 py-3.5 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white text-md font-semibold tracking-wide transition-all"
+                            onkeypress="handleKeyPress(event)">
+                    </div>
+                </div>
+
+                <button onclick="cariMurid()" class="w-full py-4 px-6 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-bold rounded-xl shadow-lg shadow-emerald-900/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass"></i> Mulakan Semakan
+                </button>
+            </div>
+
+            <!-- Keputusan Carian (Sembunyi secara lalai) -->
+            <div id="result-section" class="hidden mt-6 pt-6 border-t border-slate-100 fade-in">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i> Maklumat Dijumpai!
+                    </h3>
+                    <button onclick="resetCarian()" class="text-xs font-bold text-emerald-600 hover:text-emerald-800 transition-colors">
+                        <i class="fa-solid fa-arrow-left"></i> Cari Lain
+                    </button>
+                </div>
+
+                <!-- Kad Maklumat Murid -->
+                <div class="bg-gradient-to-br from-slate-50 to-slate-100/50 p-5 rounded-2xl border border-slate-200/60 space-y-4">
+                    <!-- Nama -->
+                    <div class="pb-3 border-b border-slate-200/50">
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Nama Penuh</span>
+                        <span id="res-nama" class="text-md font-extrabold text-slate-800 tracking-wide uppercase">-</span>
+                    </div>
+
+                    <!-- E-mel MOE -->
+                    <div class="pb-3 border-b border-slate-200/50">
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">E-mel MOE (Delima)</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="res-email" class="text-sm font-bold text-emerald-800 break-all select-all font-mono">-</span>
+                            <button onclick="salinTeks('res-email')" class="flex-shrink-0 px-2.5 py-1.5 bg-white border border-slate-200 hover:border-emerald-300 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-700 transition-all flex items-center gap-1.5 active:scale-95 shadow-sm">
+                                <i class="fa-regular fa-copy"></i> Salin
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kata Laluan -->
+                    <div>
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Kata Laluan Sementara</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 w-full justify-between">
+                                <span id="res-pass" class="text-sm font-mono font-bold text-slate-700 tracking-wider">-</span>
+                                <button onclick="togglePasswordPenglihatan()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                                    <i id="eye-icon" class="fa-regular fa-eye-slash text-xs"></i>
+                                </button>
+                            </div>
+                            <button onclick="salinTeks('res-pass')" class="flex-shrink-0 px-2.5 py-1.5 bg-white border border-slate-200 hover:border-emerald-300 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-700 transition-all flex items-center gap-1.5 active:scale-95 shadow-sm">
+                                <i class="fa-regular fa-copy"></i> Salin
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Keputusan Tiada Dijumpai (Sembunyi secara lalai) -->
+            <div id="error-section" class="hidden mt-6 text-center pt-6 border-t border-slate-100 fade-in">
+                <div class="w-12 h-12 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-3 text-rose-500 border border-rose-100">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-800">Rekod Tidak Dijumpai</h3>
+                <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                    Maaf, nombor kad pengenalan tersebut tidak didaftarkan dalam pangkalan data sekolah. Sila hubungi Guru Kelas anda untuk pengesahan.
+                </p>
+                <button onclick="resetCarian()" class="mt-4 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Cuba Lagi
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Kaki Halaman (Motto Sekolah) -->
+    <footer class="w-full text-center py-6 text-emerald-200/60 text-xs z-10 space-y-1">
+        <p class="font-semibold text-emerald-200/80">&copy; 2026 SMK SULTAN ABDUL SAMAD, PETALING JAYA.</p>
+        <p class="text-[10px]">Aplikasi ini dibina untuk kegunaan warga sekolah sahaja.</p>
+    </footer>
+
+    <!-- ==================== DIALOG PORTAL GURU (ADMIN) ==================== -->
+    <div id="admin-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <!-- Kotak Dialog Pentadbir -->
+        <div class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col fade-in">
+            <!-- Pengepala Modal -->
+            <div class="bg-gradient-to-r from-emerald-800 to-slate-900 text-white p-5 flex justify-between items-center flex-shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="p-1.5 bg-white/10 rounded-lg">
+                        <i class="fa-solid fa-users-gear text-lg text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-md font-bold leading-tight">Portal Pengurusan Data (Guru)</h2>
+                        <p class="text-[10px] text-emerald-200/80">Uruskan rekod e-mel MOE dan kata laluan murid</p>
+                    </div>
+                </div>
+                <button onclick="toggleAdminPanel(false)" class="w-8 h-8 rounded-full bg-black/10 hover:bg-black/20 text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Kandungan Log Masuk Admin -->
+            <div id="admin-auth" class="p-8 text-center max-w-sm mx-auto my-auto space-y-4">
+                <div class="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mx-auto text-emerald-600 border border-emerald-100">
+                    <i class="fa-solid fa-lock text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-md font-bold text-slate-800">Sekuriti Diperlukan</h3>
+                    <p class="text-xs text-slate-500 mt-1">Sila masukkan kata laluan akses pentadbir untuk melihat portal pengurusan data.</p>
+                </div>
+                <div>
+                    <input type="password" id="admin-pass" placeholder="Kata Laluan Pentadbir" 
+                        class="block w-full px-4 py-2.5 border border-slate-200 rounded-lg text-center font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-sm"
+                        onkeypress="handleAdminLoginKey(event)">
+                </div>
+                <button onclick="verifikasiAdmin()" class="w-full py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-sm shadow-md transition-colors">
+                    Log Masuk Guru
+                </button>
+                <p class="text-[10px] text-amber-600 font-semibold bg-amber-50 py-1.5 px-3 rounded-md border border-amber-100">
+                    Kata laluan lalai: <span class="font-mono bg-white px-1 py-0.5 rounded border border-amber-200">admin123</span>
+                </p>
+            </div>
+
+            <!-- Kandungan Panel Kawalan Utama (Sembunyi secara lalai sebelum log masuk) -->
+            <div id="admin-dashboard" class="hidden flex-grow flex flex-col overflow-hidden">
+                <!-- Tab Menu Atas -->
+                <div class="bg-slate-50 border-b border-slate-200 px-6 py-3 flex flex-wrap gap-4 items-center justify-between flex-shrink-0">
+                    <div class="flex gap-2">
+                        <button id="tab-senarai-btn" onclick="tukarTab('senarai')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white shadow-sm transition-all">
+                            Senarai Murid
+                        </button>
+                        <button id="tab-tambah-btn" onclick="tukarTab('tambah')" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-all">
+                            Tambah Rekod
+                        </button>
+                        <button id="tab-bulk-btn" onclick="tukarTab('bulk')" class="px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-all">
+                            Import Pukal (CSV)
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="eksportKeCSV()" class="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-file-export"></i> Eksport Data
+                        </button>
+                        <button onclick="padamSemuaData()" class="px-3 py-1.5 bg-rose-50 border border-rose-100 rounded-lg text-xs font-bold text-rose-700 hover:bg-rose-100 flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-trash-can"></i> Kosongkan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Paparan Tab 1: Senarai & Carian Murid -->
+                <div id="tab-senarai" class="p-6 overflow-y-auto flex-grow flex flex-col">
+                    <div class="mb-4 flex gap-2">
+                        <div class="relative flex-grow">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs"></i>
+                            </div>
+                            <input type="text" id="admin-search" placeholder="Cari nama atau No. KP murid..." oninput="tapisSenaraiMurid()"
+                                class="block w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl overflow-hidden flex-grow overflow-y-auto max-h-[350px]">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 font-bold text-[10px] tracking-wider uppercase border-b border-slate-200">
+                                    <th class="py-3 px-4">Nama Murid</th>
+                                    <th class="py-3 px-4">No. KP</th>
+                                    <th class="py-3 px-4">E-mel MOE</th>
+                                    <th class="py-3 px-4">Kata Laluan</th>
+                                    <th class="py-3 px-4 text-center">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body" class="divide-y divide-slate-100 text-xs">
+                                <!-- Baris dijana secara dinamik oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-2 text-[11px] text-slate-500 flex justify-between items-center">
+                        <div>Jumlah Rekod: <span id="admin-total-rekod" class="font-bold text-slate-700">0</span></div>
+                        <div>*Data ini disimpan secara selamat pada pelayar anda.</div>
+                    </div>
+                </div>
+
+                <!-- Paparan Tab 2: Tambah Rekod Manual -->
+                <div id="tab-tambah" class="p-6 space-y-4 max-w-md mx-auto hidden flex-grow overflow-y-auto w-full">
+                    <h3 class="text-sm font-bold text-slate-800">Daftar Rekod Baharu</h3>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Nama Penuh Murid</label>
+                        <input type="text" id="add-nama" class="block w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-semibold uppercase focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">No. Kad Pengenalan (tanpa tanda '-')</label>
+                        <input type="text" id="add-ic" placeholder="Contoh: 090115101234" class="block w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">E-mel MOE</label>
+                        <input type="email" id="add-email" placeholder="Contoh: m-12345678@moe-dl.edu.my" class="block w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Kata Laluan Sementara</label>
+                        <input type="text" id="add-pass" class="block w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    </div>
+                    <div class="pt-2">
+                        <button onclick="simpanRekodBaharu()" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow transition-colors">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Rekod
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Paparan Tab 3: Import Pukal CSV -->
+                <div id="tab-bulk" class="p-6 space-y-4 flex-grow overflow-y-auto hidden">
+                    <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-xl text-xs text-emerald-800 space-y-2">
+                        <h4 class="font-bold flex items-center gap-1.5 text-emerald-950">
+                            <i class="fa-solid fa-circle-info"></i> Panduan Format Import Pukal:
+                        </h4>
+                        <p>Format fail mestilah dalam bentuk data teks berasingan koma (CSV). Tampal data anda mengikut turutan lajur berikut tanpa baris tajuk (headers):</p>
+                        <p class="font-mono bg-white p-2 rounded border border-emerald-200 text-[11px] text-slate-700">
+                            Nama Penuh, No KP, E-mel MOE, Kata Laluan
+                        </p>
+                        <p class="font-bold text-emerald-950">Contoh Baris:</p>
+                        <p class="font-mono bg-white p-2 rounded border border-emerald-200 text-[11px] text-slate-500">
+                            AHMAD BIN ALI,090115101234,m-12345678@moe-dl.edu.my,Sas@90115<br>
+                            CHIN WEI JIE,090220145678,m-87654321@moe-dl.edu.my,Sas@90220
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Tampal Data CSV Anda Di Sini</label>
+                        <textarea id="csv-paste" rows="6" placeholder="Format: Nama, NoKP, Email, KataLaluan (Satu baris untuk setiap murid)"
+                            class="block w-full p-3 border border-slate-200 rounded-lg font-mono text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500"></textarea>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="prosesImportPukal()" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-md transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-import"></i> Proses & Gabungkan Data
+                        </button>
+                        <button onclick="prosesImportPukalOverWrite()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow-md transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Gantikan Semua Data Sedia Ada
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Logik Aplikasi -->
+    <script>
+        // Data Contoh Asal (Mock Data) sekiranya simpanan tempatan kosong
+        const dataContohLalai = [
+            { ic: "090115101234", nama: "AHMAD DANISH BIN MOHD FAIZAL", email: "m-12345678@moe-dl.edu.my", tempPass: "Sas@90115" },
+            { ic: "090220145678", nama: "SITI NUR HALIZA BINTI ABDULLAH", email: "m-87654321@moe-dl.edu.my", tempPass: "Sas@90220" },
+            { ic: "090325109012", nama: "CHIN WEI JIE", email: "m-11223344@moe-dl.edu.my", tempPass: "Sas@90325" },
+            { ic: "090430103456", nama: "DIVYA A/P RAMASAMY", email: "m-55667788@moe-dl.edu.my", tempPass: "Sas@90430" }
+        ];
+
+        let pangkalanDataMurid = [];
+        let statusSembunyiKataLaluan = true;
+        let menuTabAktif = "senarai";
+
+        // Inisialisasi Apabila Aplikasi Dimuatkan
+        window.addEventListener('DOMContentLoaded', () => {
+            muatDataDariStorage();
+        });
+
+        // Muat data dari localStorage
+        function muatDataDariStorage() {
+            const dataDisimpan = localStorage.getItem('smksas_pangkalan_data');
+            if (dataDisimpan) {
+                pangkalanDataMurid = JSON.parse(dataDisimpan);
+            } else {
+                pangkalanDataMurid = [...dataContohLalai];
+                simpanDataKeStorage();
+            }
+        }
+
+        // Simpan data ke localStorage
+        function simpanDataKeStorage() {
+            localStorage.setItem('smksas_pangkalan_data', JSON.stringify(pangkalanDataMurid));
+        }
+
+        // Membolehkan tekan enter untuk memulakan carian
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                cariMurid();
+            }
+        }
+
+        // Carian Murid Utama
+        function cariMurid() {
+            const inputIC = document.getElementById('ic-search').value.trim();
+            
+            if (!inputIC) {
+                tunjukkanToast("Sila masukkan No. Kad Pengenalan anda!", true);
+                return;
+            }
+
+            // Bersihkan format input KP (buang sempang dan ruang)
+            const icBersih = inputIC.replace(/[-\s]/g, "");
+
+            // Cari murid dalam pangkalan data
+            const padananMurid = pangkalanDataMurid.find(m => m.ic === icBersih);
+
+            // Sembunyikan semua seksyen keputusan terlebih dahulu
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('error-section').classList.add('hidden');
+
+            if (padananMurid) {
+                // Set nilai hasil carian
+                document.getElementById('res-nama').innerText = padananMurid.nama;
+                document.getElementById('res-email').innerText = padananMurid.email;
+                document.getElementById('res-pass').innerText = padananMurid.tempPass;
+                
+                // Pastikan kata laluan tersembunyi secara lalai
+                statusSembunyiKataLaluan = true;
+                sesuaikanPaparanKataLaluan();
+
+                // Tunjukkan seksyen keputusan
+                document.getElementById('result-section').classList.remove('hidden');
+            } else {
+                // Tunjukkan seksyen ralat jika tiada padanan
+                document.getElementById('error-section').classList.remove('hidden');
+            }
+        }
+
+        // Tetapkan semula halaman semakan
+        function resetCarian() {
+            document.getElementById('ic-search').value = "";
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('error-section').classList.add('hidden');
+            document.getElementById('ic-search').focus();
+        }
+
+        // Sorok/Paparkan Kata Laluan
+        function togglePasswordPenglihatan() {
+            statusSembunyiKataLaluan = !statusSembunyiKataLaluan;
+            sesuaikanPaparanKataLaluan();
+        }
+
+        function sesuaikanPaparanKataLaluan() {
+            const passEl = document.getElementById('res-pass');
+            const iconEl = document.getElementById('eye-icon');
+            const dataMurid = pangkalanDataMurid.find(m => m.nama === document.getElementById('res-nama').innerText);
+            
+            if (!dataMurid) return;
+
+            if (statusSembunyiKataLaluan) {
+                passEl.innerText = "••••••••";
+                iconEl.className = "fa-regular fa-eye-slash text-xs";
+            } else {
+                passEl.innerText = dataMurid.tempPass;
+                iconEl.className = "fa-regular fa-eye text-xs";
+            }
+        }
+
+        // Fungsi Salin Teks (menggunakan standard yang selamat untuk iFrame)
+        function salinTeks(elementId) {
+            const targetEl = document.getElementById(elementId);
+            let teksUntukDisalin = targetEl.innerText;
+
+            // Jika kata laluan disorok, dapatkan nilai kata laluan sebenar daripada pangkalan data
+            if (elementId === 'res-pass' && statusSembunyiKataLaluan) {
+                const namaSemasa = document.getElementById('res-nama').innerText;
+                const dataMurid = pangkalanDataMurid.find(m => m.nama === namaSemasa);
+                if (dataMurid) teksUntukDisalin = dataMurid.tempPass;
+            }
+
+            // Buat elemen input sementara untuk menyalin teks
+            const inputSementara = document.createElement("input");
+            inputSementara.setAttribute("value", teksUntukDisalin);
+            document.body.appendChild(inputSementara);
+            inputSementara.select();
+            
+            try {
+                const sukses = document.execCommand('copy');
+                if (sukses) {
+                    tunjukkanToast("Maklumat berjaya disalin!");
+                } else {
+                    tunjukkanToast("Gagal menyalin maklumat.", true);
+                }
+            } catch (err) {
+                tunjukkanToast("Ralat menyalin maklumat.", true);
+            }
+            
+            document.body.removeChild(inputSementara);
+        }
+
+        // Fungsi Menunjukkan Notifikasi Toast Custom
+        function tunjukkanToast(mesej, adakahRalat = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = toast.querySelector('.id-toast-icon');
+
+            toastMsg.innerText = mesej;
+
+            if (adakahRalat) {
+                toast.classList.replace('text-slate-100', 'text-rose-100');
+                toast.classList.replace('bg-slate-900', 'bg-rose-950');
+                toast.classList.add('border-rose-500/20');
+                toastIcon.className = "fa-solid id-toast-icon fa-triangle-exclamation text-rose-400 text-sm";
+            } else {
+                toast.className = "fixed top-5 right-5 z-50 transform translate-y-[-100px] opacity-0 transition-all duration-300 flex items-center p-4 mb-4 w-full max-w-xs text-slate-100 bg-slate-900 rounded-xl shadow-2xl border border-white/10";
+                toastIcon.className = "fa-solid id-toast-icon fa-check text-emerald-400 text-sm";
+            }
+
+            // Animasi masuk
+            toast.classList.remove('translate-y-[-100px]', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            // Sorok balik selepas 3 saat
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-[-100px]', 'opacity-0');
+            }, 3000);
+        }
+
+
+        // ==================== LOGIK PORTAL ADMIN (GURU) ====================
+        function toggleAdminPanel(buka) {
+            const modal = document.getElementById('admin-modal');
+            if (buka) {
+                modal.classList.remove('hidden');
+                document.getElementById('admin-auth').classList.remove('hidden');
+                document.getElementById('admin-dashboard').classList.add('hidden');
+                document.getElementById('admin-pass').value = "";
+                document.getElementById('admin-pass').focus();
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function handleAdminLoginKey(e) {
+            if (e.key === 'Enter') {
+                verifikasiAdmin();
+            }
+        }
+
+        function verifikasiAdmin() {
+            const kataLaluanInput = document.getElementById('admin-pass').value;
+            // Kata laluan pentadbir lalai: admin123
+            if (kataLaluanInput === "admin123") {
+                document.getElementById('admin-auth').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                tukarTab('senarai');
+                tunjukkanToast("Selamat datang, Cikgu!");
+            } else {
+                tunjukkanToast("Kata laluan salah! Cuba lagi.", true);
+            }
+        }
+
+        // Pengurusan Tab
+        function tukarTab(namaTab) {
+            menuTabAktif = namaTab;
+            
+            // Sembunyikan semua tab kandungan
+            document.getElementById('tab-senarai').classList.add('hidden');
+            document.getElementById('tab-tambah').classList.add('hidden');
+            document.getElementById('tab-bulk').classList.add('hidden');
+
+            // Padam gaya butang aktif
+            document.getElementById('tab-senarai-btn').className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-all";
+            document.getElementById('tab-tambah-btn').className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-all";
+            document.getElementById('tab-bulk-btn').className = "px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition-all";
+
+            // Tunjukkan tab aktif
+            document.getElementById('tab-' + namaTab).classList.remove('hidden');
+            document.getElementById('tab-' + namaTab + '-btn').className = "px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white shadow-sm transition-all";
+
+            if (namaTab === 'senarai') {
+                binaJadualMurid();
+            }
+        }
+
+        // Membina isi jadual data murid pada portal guru
+        function binaJadualMurid(senaraiDitapis = null) {
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = "";
+
+            const senarai = senaraiDitapis ? senaraiDitapis : pangkalanDataMurid;
+            document.getElementById('admin-total-rekod').innerText = senarai.length;
+
+            if (senarai.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-6 text-center text-slate-400 font-medium">Tiada sebarang rekod dijumpai.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            senarai.forEach((murid, indeks) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-semibold text-slate-800 uppercase tracking-wide">${murid.nama}</td>
+                    <td class="py-3 px-4 text-slate-600 font-mono">${murid.ic.slice(0,6)}-${murid.ic.slice(6,8)}-${murid.ic.slice(8)}</td>
+                    <td class="py-3 px-4 text-emerald-800 font-mono font-medium">${murid.email}</td>
+                    <td class="py-3 px-4 text-slate-600 font-mono">${murid.tempPass}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button onclick="padamRekodMurid('${murid.ic}')" class="p-1 text-rose-600 hover:text-rose-800 transition-colors" title="Padam Rekod">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Penapisan/Carian dalam Portal Guru
+        function tapisSenaraiMurid() {
+            const carian = document.getElementById('admin-search').value.toLowerCase().trim();
+            const ditapis = pangkalanDataMurid.filter(m => 
+                m.nama.toLowerCase().includes(carian) || 
+                m.ic.includes(carian) || 
+                m.email.toLowerCase().includes(carian)
+            );
+            binaJadualMurid(ditapis);
+        }
+
+        // Padam Rekod Individu
+        function padamRekodMurid(noIC) {
+            const index = pangkalanDataMurid.findIndex(m => m.ic === noIC);
+            if (index > -1) {
+                const namaMurid = pangkalanDataMurid[index].nama;
+                pangkalanDataMurid.splice(index, 1);
+                simpanDataKeStorage();
+                binaJadualMurid();
+                tunjukkanToast(`Rekod ${namaMurid} berjaya dipadam!`);
+            }
+        }
+
+        // Tambah Rekod Baharu Secara Manual
+        function simpanRekodBaharu() {
+            const nama = document.getElementById('add-nama').value.trim().toUpperCase();
+            const icInput = document.getElementById('add-ic').value.trim().replace(/[-\s]/g, "");
+            const email = document.getElementById('add-email').value.trim().toLowerCase();
+            const pass = document.getElementById('add-pass').value.trim();
+
+            if (!nama || !icInput || !email || !pass) {
+                tunjukkanToast("Sila lengkapkan semua butiran maklumat!", true);
+                return;
+            }
+
+            if (icInput.length !== 12 || isNaN(icInput)) {
+                tunjukkanToast("Format No. Kad Pengenalan mestilah 12 digit tanpa sempang!", true);
+                return;
+            }
+
+            // Semak jika No. KP sudah wujud
+            if (pangkalanDataMurid.some(m => m.ic === icInput)) {
+                tunjukkanToast("No. Kad Pengenalan ini telah wujud dalam sistem!", true);
+                return;
+            }
+
+            // Tambah ke senarai
+            pangkalanDataMurid.push({
+                ic: icInput,
+                nama: nama,
+                email: email,
+                tempPass: pass
+            });
+
+            simpanDataKeStorage();
+            
+            // Set semula input
+            document.getElementById('add-nama').value = "";
+            document.getElementById('add-ic').value = "";
+            document.getElementById('add-email').value = "";
+            document.getElementById('add-pass').value = "";
+
+            tunjukkanToast("Rekod berjaya ditambahkan!");
+            tukarTab('senarai');
+        }
+
+        // Padam Semua Data
+        function padamSemuaData() {
+            if (confirm("Adakah anda pasti untuk memadam SEMUA rekod murid dari pangkalan data ini?")) {
+                pangkalanDataMurid = [];
+                simpanDataKeStorage();
+                binaJadualMurid();
+                tunjukkanToast("Semua rekod murid telah dikosongkan!", true);
+            }
+        }
+
+        // Proses Import Pukal (Gabung)
+        function prosesImportPukal() {
+            const teksCSV = document.getElementById('csv-paste').value.trim();
+            if (!teksCSV) {
+                tunjukkanToast("Sila tampalkan data CSV terlebih dahulu!", true);
+                return;
+            }
+
+            const baris = teksCSV.split("\n");
+            let rekodDitambah = 0;
+            let rekodDitolak = 0;
+
+            baris.forEach(barisTeks => {
+                const lajur = barisTeks.split(",");
+                if (lajur.length >= 4) {
+                    const nama = lajur[0].trim().toUpperCase();
+                    const ic = lajur[1].trim().replace(/[-\s]/g, "");
+                    const email = lajur[2].trim().toLowerCase();
+                    const pass = lajur[3].trim();
+
+                    if (ic.length === 12 && !pangkalanDataMurid.some(m => m.ic === ic)) {
+                        pangkalanDataMurid.push({ ic, nama, email, tempPass: pass });
+                        rekodDitambah++;
+                    } else {
+                        rekodDitolak++;
+                    }
+                }
+            });
+
+            simpanDataKeStorage();
+            document.getElementById('csv-paste').value = "";
+            tunjukkanToast(`${rekodDitambah} rekod berjaya digabungkan. (${rekodDitolak} rekod bertindih/tidak sah ditolak)`);
+            tukarTab('senarai');
+        }
+
+        // Proses Import Pukal (Ganti Semua)
+        function prosesImportPukalOverWrite() {
+            const teksCSV = document.getElementById('csv-paste').value.trim();
+            if (!teksCSV) {
+                tunjukkanToast("Sila tampalkan data CSV terlebih dahulu!", true);
+                return;
+            }
+
+            if (confirm("AMARAN: Ini akan memadam semua data sedia ada dan menggantikannya dengan data baharu. Anda pasti?")) {
+                const baris = teksCSV.split("\n");
+                const dataBaru = [];
+                let ralat = 0;
+
+                baris.forEach(barisTeks => {
+                    const lajur = barisTeks.split(",");
+                    if (lajur.length >= 4) {
+                        const nama = lajur[0].trim().toUpperCase();
+                        const ic = lajur[1].trim().replace(/[-\s]/g, "");
+                        const email = lajur[2].trim().toLowerCase();
+                        const pass = lajur[3].trim();
+
+                        if (ic.length === 12) {
+                            dataBaru.push({ ic, nama, email, tempPass: pass });
+                        } else {
+                            ralat++;
+                        }
+                    }
+                });
+
+                pangkalanDataMurid = dataBaru;
+                simpanDataKeStorage();
+                document.getElementById('csv-paste').value = "";
+                tunjukkanToast(`Ganti data selesai! ${dataBaru.length} rekod dimasukkan. (${ralat} rekod format tidak sah)`);
+                tukarTab('senarai');
+            }
+        }
+
+        // Eksport Data ke CSV
+        function eksportKeCSV() {
+            if (pangkalanDataMurid.length === 0) {
+                tunjukkanToast("Tiada data untuk dieksport!", true);
+                return;
+            }
+
+            let kandunganCSV = "Nama Penuh,No KP,Email MOE,Kata Laluan\n";
+            pangkalanDataMurid.forEach(m => {
+                kandunganCSV += `"${m.nama}","${m.ic}","${m.email}","${m.tempPass}"\n`;
+            });
+
+            const blob = new Blob([kandunganCSV], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", "Maklumat_Murid_SMKSAS.csv");
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            tunjukkanToast("Fail CSV berjaya dimuat turun!");
+        }
+    </script>
+</body>
+</html>
